@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOZAM | Joyería</title>
+  <style>
+    :root {
+      --black: #171511;
+      --gold: #c5a25d;
+      --cream: #f7f3eb;
+      --white: #fff;
+      --muted: #766f63;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--black);
+      background: var(--cream);
+      font-family: Arial, sans-serif;
+    }
+    header {
+      padding: 20px;
+      color: var(--white);
+      background: var(--black);
+      text-align: center;
+      border-bottom: 3px solid var(--gold);
+    }
+    header h1 {
+      margin: 0;
+      color: var(--gold);
+      letter-spacing: 5px;
+    }
+    header p { margin: 7px 0 0; }
+    .hero {
+      padding: 48px 20px;
+      color: var(--white);
+      background: linear-gradient(120deg, #211e18, #51432b);
+      text-align: center;
+    }
+    .hero h2 { margin: 0 0 10px; font-size: 32px; }
+    .hero p { margin: 0; }
+    main { width: min(1000px, 92%); margin: 30px auto; }
+    .note {
+      padding: 12px;
+      color: #5b451c;
+      background: #f2e5c8;
+      border-radius: 8px;
+      text-align: center;
+    }
+    h2.section-title { margin-top: 32px; }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+    .card, .cart {
+      padding: 18px;
+      background: var(--white);
+      border: 1px solid #e3ddcf;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px #0000000c;
+    }
+    .jewel {
+      display: grid;
+      height: 130px;
+      place-items: center;
+      color: var(--gold);
+      background: #211e18;
+      border-radius: 9px;
+      font-size: 52px;
+    }
+    .card h3 { margin-bottom: 6px; }
+    .price { color: #735722; font-weight: bold; }
+    button {
+      padding: 11px 14px;
+      color: var(--white);
+      background: var(--black);
+      border: 0;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    button:hover { background: #51432b; }
+    .card button { width: 100%; }
+    .cart { margin: 16px 0 40px; }
+    .cart-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee8dc;
+    }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .controls button { padding: 6px 10px; }
+    .remove { background: #8a3932; }
+    .total { text-align: right; font-size: 20px; font-weight: bold; }
+    .whatsapp { width: 100%; background: #168c55; font-weight: bold; }
+    footer { padding: 22px; color: var(--white); background: var(--black); text-align: center; }
+    @media (max-width: 500px) {
+      .hero h2 { font-size: 26px; }
+      .cart-row { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TOZAM</h1>
+    <p>Exclusividad en cada detalle</p>
+  </header>
+
+  <section class="hero">
+    <h2>Una joya para cada momento</h2>
+    <p>Explora el catálogo y arma tu cotización.</p>
+  </section>
+
+  <main>
+    <p class="note">Catálogo de muestra: estos productos y precios son temporales.</p>
+
+    <h2 class="section-title">Nuestro catálogo</h2>
+    <section id="products" class="products"></section>
+
+    <h2 class="section-title">Tu cotización</h2>
+    <section class="cart">
+      <div id="cart-items">Aún no agregas productos.</div>
+      <p class="total">Total: <span id="total">$0</span></p>
+      <button class="whatsapp" onclick="sendQuote()">Pedir cotización por WhatsApp</button>
+      <p>Tu amigo revisará la disponibilidad cuando reciba el mensaje.</p>
+    </section>
+  </main>
+
+  <footer>TOZAM Joyería</footer>
+
+  <script>
+    // Reemplazar estos productos y precios por los reales.
+    const products = [
+      { id: 1, name: "Cadena de ejemplo", price: 85000, icon: "📿" },
+      { id: 2, name: "Anillo de ejemplo", price: 65000, icon: "💍" },
+      { id: 3, name: "Pulsera de ejemplo", price: 72000, icon: "✨" }
+    ];
+
+    // Cambiar por el WhatsApp real: código de país + número, solo dígitos.
+    const WHATSAPP_NUMBER = "573000000000";
+    const cart = {};
+
+    const money = value => "$" + value.toLocaleString("es-CO");
+
+    function showProducts() {
+      document.getElementById("products").innerHTML = products.map(p => `
+        <article class="card">
+          <div class="jewel">${p.icon}</div>
+          <h3>${p.name}</h3>
+          <p class="price">${money(p.price)} <small>(ejemplo)</small></p>
+          <button onclick="addToCart(${p.id})">Agregar a cotización</button>
+        </article>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      showCart();
+    }
+
+    function changeQty(id, amount) {
+      cart[id] = (cart[id] || 0) + amount;
+      if (cart[id] <= 0) delete cart[id];
+      showCart();
+    }
+
+    function showCart() {
+      const entries = Object.entries(cart);
+      const box = document.getElementById("cart-items");
+
+      if (!entries.length) {
+        box.innerHTML = "Aún no agregas productos.";
+      } else {
+        box.innerHTML = entries.map(([id, qty]) => {
+          const p = products.find(item => item.id === Number(id));
+          return `<div class="cart-row">
+            <span>${p.name} — ${money(p.price * qty)}</span>
+            <span class="controls">
+              <button onclick="changeQty(${p.id}, -1)">−</button>
+              ${qty}
+              <button onclick="changeQty(${p.id}, 1)">+</button>
+              <button class="remove" onclick="changeQty(${p.id}, -${qty})">Quitar</button>
+            </span>
+          </div>`;
+        }).join("");
+      }
+
+      const total = entries.reduce((sum, [id, qty]) => {
+        const p = products.find(item => item.id === Number(id));
+        return sum + p.price * qty;
+      }, 0);
+      document.getElementById("total").textContent = money(total);
+    }
+
+    function sendQuote() {
+      const entries = Object.entries(cart);
+      if (!entries.length) {
+        alert("Agrega al menos un producto a la cotización.");
+        return;
+      }
+      if (WHATSAPP_NUMBER === "573219144184") {
+        alert("Falta reemplazar el número de ejemplo por el WhatsApp del negocio.");
+        return;
+      }
+
+      const lines = entries.map(([id, qty]) => {
+        const p = products.find(item => item.id === Number(id));
+        return • ${p.name} x${qty}: ${money(p.price * qty)};
+      });
+      const total = entries.reduce((sum, [id, qty]) => {
+        return sum + products.find(p => p.id === Number(id)).price * qty;
+      }, 0);
+
+      const message = Hola, quiero cotizar estos productos:\n${lines.join("\n")}\nTotal estimado: ${money(total)}\n¿Me confirmas disponibilidad?;
+      window.open(https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}, "_blank");
+    }
+
+    showProducts();
+    showCart();
+  </script>
+</body>
+</html>
